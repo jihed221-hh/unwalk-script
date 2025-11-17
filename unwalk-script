@@ -1,0 +1,30 @@
+-- LocalScript
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+local function disableAnimations(character)
+    local humanoid = character:WaitForChild("Humanoid", 5)
+    if not humanoid then return end
+
+    -- أوقف أي مسارات تعمل الآن
+    for _, track in ipairs(humanoid:GetPlayingAnimationTracks()) do
+        track:Stop()
+    end
+
+    -- احذف أي Animator لمنع تحميل أنيميشنات جديدة
+    for _, child in ipairs(humanoid:GetChildren()) do
+        if child:IsA("Animator") then
+            child:Destroy()
+        end
+    end
+
+    -- كخط دفاع آخِر: إذا حاول أي شيء تشغيل أنيميشن، أوقفه فورًا
+    humanoid.AnimationPlayed:Connect(function(track)
+        track:Stop()
+    end)
+end
+
+player.CharacterAdded:Connect(disableAnimations)
+if player.Character then
+    disableAnimations(player.Character)
+end
